@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>KAI.ai — کایون، مدل زبانی فارسی</title>
+<meta name="description" content="کایون یک مدل زبانی فارسی است که از صفر ساخته شده؛ ۱۸ لایه، ۳۸۵٫۶ میلیون پارامتر و آموزش روی رمان‌های فارسی و ویکی‌پدیای فارسی.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070a12; --bg2:#0b101d; --panel:#0e1524; --panel2:#111a2e;
+  --ink:#eef2fb; --muted:#9aa7c2; --faint:#67748f;
+  --line:rgba(148,170,220,.16); --line2:rgba(148,170,220,.28);
+  --teal:#2dd4bf; --violet:#8b7cf6; --amber:#f5b95f; --pink:#f27bb5;
+  --glow:rgba(45,212,191,.14);
+  --radius:20px;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#f4f6fb; --bg2:#eaf0fa; --panel:#ffffff; --panel2:#f0f4fd;
+    --ink:#101828; --muted:#4c5a73; --faint:#7c8aa5;
+    --line:rgba(30,55,110,.14); --line2:rgba(30,55,110,.26);
+    --teal:#0d9488; --violet:#6d5ce0; --amber:#b97a14; --pink:#c2438a;
+    --glow:rgba(13,148,136,.12);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Vazirmatn",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  line-height:1.9; overflow-x:hidden;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input{font:inherit}
+button{min-height:40px}
+a{color:inherit}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;direction:ltr;unicode-bidi:embed}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+/* ---------- nav ---------- */
+nav{
+  position:sticky;top:0;z-index:50;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);
+  border-bottom:1px solid var(--line);
+}
+.nav-in{display:flex;align-items:center;gap:18px;padding:12px 22px;max-width:1120px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800}
+.brand .dot{
+  width:30px;height:30px;border-radius:9px;flex:none;position:relative;
+  background:linear-gradient(135deg,var(--teal),var(--violet));
+}
+.brand .dot::after{content:"ک";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:900;font-size:17px;line-height:1}
+.brand .latin{font-family:"IBM Plex Mono",monospace;direction:ltr;font-size:17px;letter-spacing:.2px}
+.brand .latin b{color:var(--teal);font-weight:600}
+.nav-links{display:flex;gap:4px;margin-inline-start:auto}
+.nav-links a{
+  text-decoration:none;color:var(--muted);font-size:14.5px;font-weight:500;
+  padding:8px 13px;border-radius:999px;min-height:36px;display:inline-flex;align-items:center;
+}
+.nav-links a:hover{color:var(--ink);background:var(--panel2)}
+.status{
+  display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;
+  color:var(--teal);border:1px solid color-mix(in srgb,var(--teal) 45%,transparent);
+  background:var(--glow);padding:5px 13px;border-radius:999px;white-space:nowrap;
+}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--teal);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+@media(max-width:640px){.nav-links{display:none}.status{margin-inline-start:auto}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:72px 0 56px;overflow:hidden}
+.hero::before{
+  content:"";position:absolute;inset:-40% -10% auto;height:640px;pointer-events:none;
+  background:
+    radial-gradient(560px 340px at 82% 8%,color-mix(in srgb,var(--violet) 26%,transparent),transparent 68%),
+    radial-gradient(620px 380px at 12% 0%,color-mix(in srgb,var(--teal) 22%,transparent),transparent 68%);
+}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+@media(max-width:860px){.hero-grid{grid-template-columns:1fr;gap:36px}.hero{padding:44px 0 40px}}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:9px;font-size:13.5px;font-weight:700;color:var(--muted);
+  border:1px solid var(--line2);border-radius:999px;padding:5px 14px;background:var(--panel);
+}
+.eyebrow .mono{color:var(--teal);font-size:13px}
+h1{font-size:clamp(56px,10vw,104px);line-height:1.12;margin:20px 0 6px;font-weight:900;letter-spacing:-.5px}
+h1 .grad{background:linear-gradient(100deg,var(--teal),var(--violet) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .latin-name{font-family:"IBM Plex Mono",monospace;direction:ltr;text-align:right;font-size:clamp(17px,2.6vw,22px);color:var(--faint);letter-spacing:3px;margin:0 0 18px}
+.lede{font-size:clamp(17px,2.4vw,20px);color:var(--muted);max-width:34em;margin:0 0 30px;font-weight:400}
+.lede b{color:var(--ink);font-weight:700}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:700;font-size:15.5px;
+  padding:12px 24px;border-radius:14px;min-height:48px;border:1px solid transparent;cursor:pointer;
+  transition:transform .18s ease,background .18s ease,border-color .18s ease;
+}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:linear-gradient(120deg,var(--teal),color-mix(in srgb,var(--teal) 55%,var(--violet)));color:#04120f}
+@media (prefers-color-scheme: light){.btn-primary{color:#fff}}
+.btn-ghost{background:var(--panel);border-color:var(--line2);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--teal)}
+
+/* hero visual: token stream through layers */
+.stage{
+  position:relative;border:1px solid var(--line2);border-radius:26px;background:var(--panel);
+  padding:22px;box-shadow:0 30px 70px -30px rgba(0,0,0,.55);
+}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.stage-head .t{font-weight:800;font-size:15px}
+.stage-head .mono{font-size:12px;color:var(--faint)}
+#stream{position:relative;height:288px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
+.layer-lines{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-evenly;padding:10px 0}
+.layer-lines i{display:block;height:1px;background:var(--line);margin:0 14px;position:relative}
+.layer-lines i::after{content:attr(data-n);position:absolute;inset-inline-start:0;top:-9px;font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--faint);background:var(--bg2);padding:0 5px;direction:ltr}
+.token{
+  position:absolute;top:-44px;padding:4px 13px;border-radius:999px;font-size:14.5px;font-weight:700;
+  background:var(--panel2);border:1px solid var(--line2);white-space:nowrap;will-change:transform,opacity;
+}
+.token.c1{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 55%,transparent)}
+.token.c2{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 55%,transparent)}
+.token.c3{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 55%,transparent)}
+.token.c4{color:var(--pink);border-color:color-mix(in srgb,var(--pink) 55%,transparent)}
+.stage-foot{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.stage-foot .mono{font-size:12.5px;color:var(--faint)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:52px;position:relative}
+.stat{background:var(--panel);padding:24px 22px}
+.stat .num{font-size:clamp(26px,4vw,38px);font-weight:900;line-height:1.25}
+.stat .num .unit{font-size:.5em;color:var(--teal);font-weight:800}
+.stat .lbl{color:var(--muted);font-size:14px;margin-top:2px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- sections ---------- */
+section{padding:64px 0 8px}
+.sec-head{max-width:44em;margin-bottom:34px}
+.sec-head .k{font-family:"IBM Plex Mono",monospace;direction:ltr;text-align:right;font-size:12.5px;letter-spacing:2.5px;color:var(--teal);font-weight:600}
+h2{font-size:clamp(28px,4.6vw,42px);font-weight:900;line-height:1.35;margin:8px 0 10px}
+.sec-head p{color:var(--muted);margin:0;font-size:16.5px}
+
+/* why rows */
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:74px 1fr 1.15fr;gap:22px;padding:28px 4px;border-bottom:1px solid var(--line);align-items:start}
+.row .n{font-family:"IBM Plex Mono",monospace;direction:ltr;font-size:15px;color:var(--faint);padding-top:6px}
+.row h3{margin:0;font-size:20px;font-weight:800;line-height:1.6}
+.row p{margin:0;color:var(--muted);font-size:15.5px}
+@media(max-width:700px){.row{grid-template-columns:44px 1fr}.row p{grid-column:2}}
+
+/* architecture explorer */
+.arch{display:grid;grid-template-columns:.92fr 1.08fr;gap:26px;align-items:stretch}
+@media(max-width:860px){.arch{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.card h3{margin:0 0 6px;font-size:18px;font-weight:800}
+.card .sub{color:var(--muted);font-size:14.5px;margin:0 0 20px}
+.layer-stack{display:flex;flex-direction:column-reverse;gap:5px}
+.layer-bar{
+  height:17px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);
+  display:flex;align-items:center;padding:0 10px;cursor:pointer;min-height:24px;
+  transition:background .2s ease,border-color .2s ease,transform .2s ease;text-align:right;width:100%;
+}
+.layer-bar span{font-family:"IBM Plex Mono",monospace;direction:ltr;font-size:10.5px;color:var(--faint)}
+.layer-bar:hover{border-color:var(--line2)}
+.layer-bar.active{background:linear-gradient(90deg,color-mix(in srgb,var(--teal) 34%,transparent),color-mix(in srgb,var(--violet) 34%,transparent));border-color:var(--teal)}
+.layer-bar.active span{color:var(--ink);font-weight:600}
+.layer-bar.zone{border-color:color-mix(in srgb,var(--violet) 45%,transparent)}
+.arch-detail{display:flex;flex-direction:column}
+.layer-big{font-size:clamp(40px,6vw,58px);font-weight:900;line-height:1.2}
+.layer-big .of{font-size:.38em;color:var(--faint);font-weight:700}
+.zone-name{display:inline-block;align-self:flex-start;font-weight:800;font-size:14px;color:var(--violet);border:1px solid color-mix(in srgb,var(--violet) 50%,transparent);border-radius:999px;padding:3px 14px;margin:8px 0 14px;background:color-mix(in srgb,var(--violet) 10%,transparent)}
+.arch-detail p{color:var(--muted);margin:0 0 22px;font-size:16px;flex:1}
+input[type=range]{width:100%;accent-color:var(--teal);height:36px;cursor:pointer}
+.range-labels{display:flex;justify-content:space-between;font-size:13px;color:var(--faint)}
+.range-labels .mono{font-size:12px}
+
+/* tokenizer demo */
+.tok-input{display:flex;gap:10px;flex-wrap:wrap}
+.tok-input input{
+  flex:1;min-width:220px;background:var(--bg2);border:1px solid var(--line2);border-radius:14px;
+  color:var(--ink);padding:13px 18px;font-size:16px;min-height:52px;outline:none;
+}
+.tok-input input:focus{border-color:var(--teal)}
+.tok-out{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;min-height:44px}
+.chip{
+  padding:6px 14px;border-radius:10px;font-weight:700;font-size:15.5px;border:1px solid var(--line2);background:var(--panel2);
+  animation:pop .3s ease both;
+}
+.chip small{display:block;font-family:"IBM Plex Mono",monospace;direction:ltr;font-size:10px;color:var(--faint);font-weight:400;text-align:center}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:none}}
+.tok-note{font-size:13.5px;color:var(--faint);margin-top:16px}
+.tok-count{font-weight:800;color:var(--teal)}
+
+/* timeline */
+.timeline{position:relative;margin:6px 0 0;padding-inline-start:30px}
+.timeline::before{content:"";position:absolute;inset-inline-start:8px;top:10px;bottom:10px;width:2px;background:linear-gradient(var(--teal),var(--violet),var(--line))}
+.tl-item{position:relative;padding:0 0 34px}
+.tl-item:last-child{padding-bottom:6px}
+.tl-item::before{content:"";position:absolute;inset-inline-start:-30px;top:9px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--teal);margin-inline-start:1px}
+.tl-item.now::before{border-color:var(--amber);box-shadow:0 0 0 6px color-mix(in srgb,var(--amber) 18%,transparent)}
+.tl-item .when{font-size:13px;font-weight:700;color:var(--faint)}
+.tl-item h3{margin:2px 0 4px;font-size:19px;font-weight:800}
+.tl-item p{margin:0;color:var(--muted);max-width:46em;font-size:15.5px}
+.tl-item .mono{font-size:13.5px;color:var(--teal)}
+
+/* snapshot */
+.snapshot{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:760px){.snapshot{grid-template-columns:1fr}}
+.snap{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.snap .lbl{color:var(--muted);font-size:14px;font-weight:600}
+.snap .val{font-family:"IBM Plex Mono",monospace;direction:ltr;text-align:right;font-size:34px;font-weight:600;line-height:1.4}
+.snap .hint{color:var(--faint);font-size:13.5px}
+.snap-date{margin-top:16px;color:var(--faint);font-size:13.5px}
+
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(max-width:700px){.road{grid-template-columns:1fr}}
+.road-item{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.road-item h3{margin:0 0 6px;font-size:17.5px;font-weight:800;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.road-item p{margin:0;color:var(--muted);font-size:15px}
+.badge{font-size:12px;font-weight:800;border-radius:999px;padding:2px 11px}
+.badge.done{color:var(--teal);background:var(--glow);border:1px solid color-mix(in srgb,var(--teal) 45%,transparent)}
+.badge.doing{color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,transparent);border:1px solid color-mix(in srgb,var(--amber) 45%,transparent)}
+.badge.next{color:var(--muted);background:var(--panel2);border:1px solid var(--line2)}
+
+/* faq */
+details{border:1px solid var(--line);border-radius:16px;background:var(--panel);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;padding:18px 22px;font-weight:800;font-size:16.5px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:56px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:"IBM Plex Mono",monospace;color:var(--teal);font-size:22px;flex:none;transition:transform .2s ease}
+details[open] summary::after{transform:rotate(45deg)}
+details .ans{padding:0 22px 20px;color:var(--muted);font-size:15.5px;max-width:48em}
+
+/* footer */
+footer{margin-top:84px;border-top:1px solid var(--line);padding:40px 0 52px}
+.foot{display:flex;justify-content:space-between;gap:22px;flex-wrap:wrap;align-items:center}
+.foot .big{font-size:24px;font-weight:900}
+.foot .big .mono{color:var(--teal);font-size:19px}
+.foot p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+.foot .meta{color:var(--faint);font-size:13px;text-align:left}
+@media(max-width:640px){.foot .meta{text-align:right}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="#top" aria-label="KAI.ai">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="latin">KAI<b>.ai</b></span>
+    </a>
+    <div class="nav-links">
+      <a href="#why">چرا کایون؟</a>
+      <a href="#arch">معماری</a>
+      <a href="#training">آموزش</a>
+      <a href="#roadmap">مسیر پیش‌رو</a>
+      <a href="#faq">پرسش‌ها</a>
+    </div>
+    <span class="status"><i aria-hidden="true"></i>در حال آموزش</span>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">مدل زبانی فارسی <span class="mono">from scratch</span></span>
+        <h1><span class="grad">کایون</span></h1>
+        <p class="latin-name">KAI.AI</p>
+        <p class="lede">یک مدل زبانی که <b>از صفر، برای فارسی</b> ساخته شده است؛ نه ترجمه‌ی یک مدل انگلیسی، نه وصله‌ی یک API آماده. کایون روی رمان‌های فارسی و ویکی‌پدیای فارسی خوانده تا کم‌کم یاد بگیرد فارسی را بفهمد و بنویسد.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#arch">داخل کایون چه خبر است؟</a>
+          <a class="btn btn-ghost" href="#training">داستان آموزشش</a>
+        </div>
+      </div>
+
+      <div class="stage" aria-label="نمایش حرکت واژه‌های فارسی در لایه‌های مدل">
+        <div class="stage-head">
+          <span class="t">واژه‌ها در سفر میان لایه‌ها</span>
+          <span class="mono">18 layers</span>
+        </div>
+        <div id="stream">
+          <div class="layer-lines" id="layerLines" aria-hidden="true"></div>
+        </div>
+        <div class="stage-foot">
+          <span>هر واژه از لایه‌ها می‌گذرد و معنایش کامل‌تر می‌شود.</span>
+          <span class="mono">token → meaning</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num"><span class="mono">385.6</span> <span class="unit">میلیون</span></div><div class="lbl">پارامتر؛ حافظه و توان یادگیری مدل</div></div>
+      <div class="stat"><div class="num">۱۸ <span class="unit">لایه</span></div><div class="lbl">عمق شبکه‌ی عصبی کایون</div></div>
+      <div class="stat"><div class="num"><span class="mono">98.4</span> <span class="unit">میلیون</span></div><div class="lbl">توکن متن فارسی برای آموزش</div></div>
+      <div class="stat"><div class="num">۱۰۰٪ <span class="unit">فارسی</span></div><div class="lbl">ساخته‌شده از صفر برای زبان فارسی</div></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="why">
+    <div class="sec-head">
+      <div class="k">WHY KAYON</div>
+      <h2>چرا یک مدل فارسیِ از صفر؟</h2>
+      <p>بیشتر مدل‌های بزرگ، فارسی را در حاشیه‌ی زبان‌های دیگر یاد گرفته‌اند. کایون برعکس ساخته شده: اول فارسی، بعد هر چیز دیگر.</p>
+    </div>
+    <div class="rows">
+      <div class="row">
+        <div class="n">01</div>
+        <h3>فارسی، زبان اول مدل است</h3>
+        <p>توکنایزر و داده‌ی آموزشی کایون از ابتدا برای فارسی طراحی شده‌اند؛ پس واژه‌های فارسی تکه‌تکه و بی‌معنا نمی‌شوند و مدل ریتم و ساختار جمله‌ی فارسی را مستقیم یاد می‌گیرد.</p>
+      </div>
+      <div class="row">
+        <div class="n">02</div>
+        <h3>از ادبیات خوانده است</h3>
+        <p>بخش مهمی از خوراک آموزشی کایون رمان‌های فارسی است، در کنار ویکی‌پدیای فارسی. یعنی هم زبانِ قصه و احساس را دیده، هم زبانِ دانشنامه و واقعیت را.</p>
+      </div>
+      <div class="row">
+        <div class="n">03</div>
+        <h3>کوچک، شفاف، دست‌ساز</h3>
+        <p>کایون با ۳۸۵٫۶ میلیون پارامتر، در برابر غول‌های میلیاردی کوچک است؛ اما هر لایه‌اش را سازنده‌اش می‌شناسد. این پروژه‌ی یادگیری عمیق است: فهمیدن اینکه یک مدل زبانی واقعاً چطور کار می‌کند، از داخل.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="arch">
+    <div class="sec-head">
+      <div class="k">ARCHITECTURE</div>
+      <h2>۱۸ لایه، از واژه تا معنا</h2>
+      <p>متن فارسی وارد کایون می‌شود و از ۱۸ لایه می‌گذرد. هر لایه یک قدم فهم را عمیق‌تر می‌کند. لایه‌ها را انتخاب کن و ببین هر بخش چه کاری می‌کند.</p>
+    </div>
+    <div class="arch">
+      <div class="card">
+        <h3>پشته‌ی لایه‌ها</h3>
+        <p class="sub">برای انتخاب، روی هر لایه بزن.</p>
+        <div class="layer-stack" id="layerStack" role="listbox" aria-label="انتخاب لایه"></div>
+      </div>
+      <div class="card arch-detail">
+        <div class="layer-big">لایه‌ی <span id="layerNum">۹</span> <span class="of">از ۱۸</span></div>
+        <span class="zone-name" id="zoneName">ناحیه‌ی معنا</span>
+        <p id="layerDesc"></p>
+        <label for="layerRange" style="font-weight:700;font-size:14.5px">حرکت میان لایه‌ها</label>
+        <input type="range" id="layerRange" min="1" max="18" step="1" value="9">
+        <div class="range-labels"><span>لایه‌ی ۱ · سطح واژه</span><span class="mono">L1 → L18</span><span>لایه‌ی ۱۸ · پیش‌بینی</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tokenizer">
+    <div class="sec-head">
+      <div class="k">TOKENIZER</div>
+      <h2>کایون متن را چطور می‌بیند؟</h2>
+      <p>مدل‌ها متن را یکجا نمی‌خوانند؛ آن را به تکه‌های کوچک به نام «توکن» می‌شکنند. یک جمله‌ی فارسی بنویس تا شکستنش را ببینی.</p>
+    </div>
+    <div class="card">
+      <form class="tok-input" id="tokForm">
+        <input id="tokText" type="text" value="کایون دارد فارسی یاد می‌گیرد" maxlength="120" aria-label="جمله‌ی فارسی" autocomplete="off">
+        <button class="btn btn-primary" type="submit">بشکنش</button>
+      </form>
+      <div class="tok-out" id="tokOut" aria-live="polite"></div>
+      <p class="tok-note">این یک نمایش آموزشی ساده بر اساس واژه‌هاست؛ توکنایزر واقعی کایون متن را ریزتر و هوشمندانه‌تر می‌شکند. <span class="tok-count" id="tokCount"></span></p>
+    </div>
+  </section>
+
+  <section id="training">
+    <div class="sec-head">
+      <div class="k">TRAINING</div>
+      <h2>داستان آموزش کایون</h2>
+      <p>ساختن یک مدل زبانی یعنی هزاران قدم کوچک: هر قدم، مدل یک بار حدس می‌زند واژه‌ی بعدی چیست، اشتباه می‌کند و کمی بهتر می‌شود. عدد این اشتباه «لاس» نام دارد؛ هرچه کمتر، بهتر.</p>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="when">آغاز پروژه</div>
+        <h3>ساخت توکنایزر و پیکره‌ی فارسی</h3>
+        <p>گردآوری رمان‌های فارسی و متن ویکی‌پدیای فارسی و تبدیل آن‌ها به <span class="mono">98.4M</span> توکن آموزشی؛ خوراکی که کایون قرار بود از آن زبان یاد بگیرد.</p>
+      </div>
+      <div class="tl-item">
+        <div class="when">آموزش اولیه</div>
+        <h3>اولین قدم‌ها تا چک‌پوینت ۳۰۰</h3>
+        <p>مدل ۱۸ لایه‌ای با ۳۸۵٫۶ میلیون پارامتر برای نخستین بار آموزش دید و تا قدم ۳۰۰ پیش رفت؛ جایی که آموزش به‌خاطر نبود GPU متوقف شد و چک‌پوینت‌ها در فضای ابری ذخیره شدند.</p>
+      </div>
+      <div class="tl-item">
+        <div class="when">درس سخت پروژه</div>
+        <h3>چک‌پوینت‌هایی که ذخیره نشدند</h3>
+        <p>در یک دوره‌ی آموزش، مدل تا حوالی قدم ۶۰۰۰ پیش رفت و بهترین لاس اعتبارسنجی‌اش به <span class="mono">5.46</span> رسید؛ اما فایل‌های چک‌پوینت به‌خاطر پر بودن فضای ذخیره‌سازی واقعاً ذخیره نشده بودند. درسش ساده بود: ذخیره‌سازی را باید راستی‌آزمایی کرد، نه باور.</p>
+      </div>
+      <div class="tl-item now">
+        <div class="when">هم‌اکنون</div>
+        <h3>آموزش مجدد، این بار با چک‌پوینتِ تأییدشده</h3>
+        <p>آموزش از چک‌پوینت ۳۰۰ دوباره شروع شده و این بار ذخیره‌شدن هر چک‌پوینت در فضای ابری بررسی می‌شود. آخرین وضعیت تأییدشده در جدول زیر آمده است.</p>
+      </div>
+    </div>
+
+    <div class="snapshot" style="margin-top:34px">
+      <div class="snap">
+        <div class="lbl">آخرین چک‌پوینت ذخیره‌شده</div>
+        <div class="val">step 1750</div>
+        <div class="hint">ذخیره‌شدنش در فضای ابری تأیید شده است.</div>
+      </div>
+      <div class="snap">
+        <div class="lbl">لاس آموزش · قدم ۱۵۱۰</div>
+        <div class="val">5.5380</div>
+        <div class="hint">میزان خطای مدل روی داده‌ی آموزشی؛ رو به کاهش.</div>
+      </div>
+      <div class="snap">
+        <div class="lbl">لاس اعتبارسنجی · قدم ۱۵۱۰</div>
+        <div class="val">6.2970</div>
+        <div class="hint">خطا روی متن‌هایی که مدل در آموزش ندیده است.</div>
+      </div>
+    </div>
+    <p class="snap-date">این اعداد تصویر لحظه‌ای از ۱۲ دسامبر ۲۰۲۶ هستند؛ آموزش ادامه دارد و اعداد با هر قدم تغییر می‌کنند.</p>
+  </section>
+
+  <section id="roadmap">
+    <div class="sec-head">
+      <div class="k">ROADMAP</div>
+      <h2>مسیر پیش‌روی کایون</h2>
+      <p>کایون هنوز در میانه‌ی راه است. این نقشه‌ی ادامه‌ی مسیر است؛ بدون عجله و قدم‌به‌قدم.</p>
+    </div>
+    <div class="road">
+      <div class="road-item">
+        <h3>تکمیل آموزش <span class="badge doing">در حال انجام</span></h3>
+        <p>ادامه‌ی آموزش تا جایی که لاس اعتبارسنجی به بهترین نقطه‌اش برسد؛ توقف در نقطه‌ی درست، پیش از آنکه مدل به‌جای فهمیدن، حفظ کند.</p>
+      </div>
+      <div class="road-item">
+        <h3>ارزیابی نمونه‌های تولیدی <span class="badge next">قدم بعدی</span></h3>
+        <p>خواندن متن‌هایی که کایون تولید می‌کند و سنجیدن اینکه فارسی‌اش چقدر روان، منسجم و معنادار شده است.</p>
+      </div>
+      <div class="road-item">
+        <h3>صفحه‌ی گفت‌وگو با کایون <span class="badge next">در برنامه</span></h3>
+        <p>وقتی مدل به کیفیت قابل‌قبول رسید، همین سایت میزبان یک صفحه‌ی چت می‌شود تا هرکس بتواند مستقیم با کایون حرف بزند.</p>
+      </div>
+      <div class="road-item">
+        <h3>نسخه‌های بزرگ‌تر <span class="badge next">افق دورتر</span></h3>
+        <p>رشد تدریجی مدل و داده‌ی آموزشی، به‌شرط فراهم‌شدن توان پردازشی مناسب؛ بزرگ‌تر شدن، اما همچنان فارسی‌اول.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="sec-head">
+      <div class="k">FAQ</div>
+      <h2>پرسش‌های پرتکرار</h2>
+    </div>
+    <details>
+      <summary>کایون دقیقاً چیست؟</summary>
+      <div class="ans">کایون یک مدل زبانی فارسی است که از صفر طراحی و آموزش داده شده: ۱۸ لایه، ۳۸۵٫۶ میلیون پارامتر و آموزش روی حدود ۹۸٫۴ میلیون توکن از رمان‌های فارسی و ویکی‌پدیای فارسی. هدفش فهم و تولید متن فارسی است.</div>
+    </details>
+    <details>
+      <summary>الان می‌شود با کایون حرف زد؟</summary>
+      <div class="ans">هنوز نه. کایون در حال آموزش است و تا وقتی کیفیت متن تولیدی‌اش به سطح قابل‌قبول نرسد، صفحه‌ی گفت‌وگو منتشر نمی‌شود. مسیر انتشارش در بخش «مسیر پیش‌رو» آمده است.</div>
+    </details>
+    <details>
+      <summary>کایون را چه کسی ساخته است؟</summary>
+      <div class="ans">صدرا؛ دانش‌آموزی که این مدل را به‌عنوان پروژه‌ی شخصی‌اش از صفر ساخته و آموزشش را با امکانات محدود ابری پیش می‌برد.</div>
+    </details>
+    <details>
+      <summary>چرا مدل این‌قدر کوچک است؟</summary>
+      <div class="ans">چون آموزش مدل‌های بزرگ به GPUهای قدرتمند و هزینه‌ی زیاد نیاز دارد. کایون با امکانات موجود ساخته شده تا هم فارسی یاد بگیرد، هم سازنده‌اش از داخل بفهمد مدل‌های زبانی چطور کار می‌کنند. کوچک بودن، بخشی از صداقت این پروژه است.</div>
+    </details>
+    <details>
+      <summary>«لاس» یعنی چه؟</summary>
+      <div class="ans">لاس عددی است که نشان می‌دهد مدل در حدس‌زدن واژه‌ی بعدی چقدر اشتباه می‌کند. در آغاز آموزش این عدد بزرگ است و با هر قدم کمتر می‌شود؛ کمتر شدنش یعنی مدل فارسی را بهتر فهمیده است.</div>
+    </details>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="big">کایون <span class="mono">KAI.ai</span></div>
+      <p>مدل زبانی فارسی، ساخته‌شده از صفر توسط صدرا.</p>
+    </div>
+    <div class="meta">در حال آموزش · آخرین وضعیت: ۱۲ دسامبر ۲۰۲۶<br><span class="mono">18 layers · 385.6M params · 98.4M tokens</span></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var faDigits = ["۰","۱","۲","۳","۴","۵","۶","۷","۸","۹"];
+  function fa(n){ return String(n).replace(/[0-9]/g, function(d){ return faDigits[+d]; }); }
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ----- hero token stream ----- */
+  var stream = document.getElementById("stream");
+  var lines = document.getElementById("layerLines");
+  [1,5,9,13,18].forEach(function(n){
+    var i = document.createElement("i");
+    i.setAttribute("data-n", "L" + n);
+    lines.appendChild(i);
+  });
+  var words = ["سلام","کتاب","دریا","عشق","آسمان","رمان","واژه","نور","قصه","مهتاب","باران","دل","سفر","رویا","شهر","باد"];
+  var colors = ["c1","c2","c3","c4"];
+  if (!reduced && stream) {
+    var spawn = function(midway){
+      var el = document.createElement("span");
+      el.className = "token " + colors[Math.floor(Math.random()*colors.length)];
+      el.textContent = words[Math.floor(Math.random()*words.length)];
+      var w = stream.clientWidth;
+      var x = 16 + Math.random() * Math.max(40, w - 130);
+      el.style.left = x + "px";
+      stream.appendChild(el);
+      var drift = (Math.random() - 0.5) * 56;
+      var dur = 4200 + Math.random() * 2600;
+      var dist = stream.clientHeight + 46;
+      var anim = el.animate([
+        { transform: "translate(0,-10px)", opacity: 0 },
+        { transform: "translate(" + (drift * 0.14) + "px," + (dist * 0.14) + "px)", opacity: 1, offset: 0.14 },
+        { transform: "translate(" + (drift * 0.82) + "px," + (dist * 0.82) + "px)", opacity: 1, offset: 0.82 },
+        { transform: "translate(" + drift + "px," + dist + "px)", opacity: 0 }
+      ], { duration: dur, easing: "cubic-bezier(.45,.05,.55,.95)" });
+      if (midway) anim.currentTime = dur * (0.12 + Math.random() * 0.72);
+      anim.onfinish = function(){ el.remove(); };
+    };
+    for (var k = 0; k < 8; k++) spawn(true);
+    setInterval(function(){ spawn(false); }, 780);
+  } else if (stream) {
+    ["سلام","کتاب","دریا","قصه","نور"].forEach(function(w, idx){
+      var el = document.createElement("span");
+      el.className = "token " + colors[idx % colors.length];
+      el.textContent = w;
+      el.style.left = (30 + idx * 52) + "px";
+      el.style.top = (34 + idx * 48) + "px";
+      stream.appendChild(el);
+    });
+  }
+
+  /* ----- architecture explorer ----- */
+  var zones = [
+    { max: 4,  name: "ناحیه‌ی واژه و سطح زبان",
+      desc: "لایه‌های نخست با خودِ واژه‌ها سروکار دارند: شکل کلمه، پسوندها و پیشوندها، و اینکه هر واژه در جمله کجا ایستاده است. اینجا کایون هنوز «می‌خواند»، معنا بعداً می‌آید." },
+    { max: 8,  name: "ناحیه‌ی ساختار جمله",
+      desc: "در این لایه‌ها مدل رابطه‌ی واژه‌ها را می‌سنجد: فاعل و فعل، صفت و موصوف، و اینکه کدام واژه به کدام بخش جمله تعلق دارد. اسکلت جمله‌ی فارسی اینجا شکل می‌گیرد." },
+    { max: 13, name: "ناحیه‌ی معنا",
+      desc: "اینجا فهم عمیق‌تر می‌شود: لحن، احساس، ارجاع به چیزهایی که پیش‌تر در متن آمده‌اند و معنای ضمنی جمله. تجربه‌ی خواندن رمان‌های فارسی بیشتر در همین ناحیه خودش را نشان می‌دهد." },
+    { max: 18, name: "ناحیه‌ی پیش‌بینی",
+      desc: "لایه‌های پایانی همه‌ی فهم ساخته‌شده را جمع می‌کنند و برای واژه‌ی بعدی حدس می‌زنند. خروجی لایه‌ی ۱۸ همان جایی است که کایون تصمیم می‌گیرد جمله چطور ادامه پیدا کند." }
+  ];
+  var stack = document.getElementById("layerStack");
+  var range = document.getElementById("layerRange");
+  var layerNum = document.getElementById("layerNum");
+  var zoneName = document.getElementById("zoneName");
+  var layerDesc = document.getElementById("layerDesc");
+  var bars = [];
+  function zoneOf(n){
+    for (var i = 0; i < zones.length; i++) if (n <= zones[i].max) return zones[i];
+    return zones[zones.length - 1];
+  }
+  function setLayer(n){
+    n = Math.max(1, Math.min(18, n));
+    var z = zoneOf(n);
+    layerNum.textContent = fa(n);
+    zoneName.textContent = z.name;
+    layerDesc.textContent = z.desc;
+    range.value = n;
+    bars.forEach(function(bar, idx){
+      var ln = idx + 1;
+      bar.classList.toggle("active", ln === n);
+      bar.classList.toggle("zone", ln !== n && zoneOf(ln) === z);
+      bar.setAttribute("aria-selected", ln === n ? "true" : "false");
+    });
+  }
+  for (var n = 1; n <= 18; n++) {
+    (function(ln){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "layer-bar";
+      b.setAttribute("role", "option");
+      b.setAttribute("aria-label", "لایه‌ی " + fa(ln));
+      var s = document.createElement("span");
+      s.textContent = "L" + ln;
+      b.appendChild(s);
+      b.addEventListener("click", function(){ setLayer(ln); });
+      stack.appendChild(b);
+      bars.push(b);
+    })(n);
+  }
+  range.addEventListener("input", function(){ setLayer(+range.value); });
+  setLayer(9);
+
+  /* ----- tokenizer demo ----- */
+  var form = document.getElementById("tokForm");
+  var input = document.getElementById("tokText");
+  var out = document.getElementById("tokOut");
+  var count = document.getElementById("tokCount");
+  function renderTokens(){
+    var text = input.value.trim();
+    out.innerHTML = "";
+    if (!text) { count.textContent = ""; return; }
+    var parts = text.split(/\s+/).filter(Boolean);
+    parts.forEach(function(p, idx){
+      var chip = document.createElement("span");
+      chip.className = "chip";
+      chip.style.animationDelay = (idx * 45) + "ms";
+      chip.textContent = p;
+      var small = document.createElement("small");
+      small.textContent = "tok " + (idx + 1);
+      chip.appendChild(small);
+      out.appendChild(chip);
+    });
+    count.textContent = "این جمله در این نمایش " + fa(parts.length) + " توکن شد.";
+  }
+  form.addEventListener("submit", function(e){ e.preventDefault(); renderTokens(); });
+  input.addEventListener("input", renderTokens);
+  renderTokens();
+})();
+</script>
+</body>
+</html>
